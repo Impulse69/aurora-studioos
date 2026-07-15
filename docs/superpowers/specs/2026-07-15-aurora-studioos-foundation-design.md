@@ -1,7 +1,7 @@
 # Aurora StudioOS Foundation Design
 
 **Date:** 2026-07-15
-**Status:** Revised for review
+**Status:** Locked product specification
 
 ## Product intent
 
@@ -29,6 +29,7 @@ Aurora contains several substantial systems. They share one shell and domain lan
 - **Experiments** — comparable generation runs, inputs, outputs, ratings, observations, and promoted winners.
 - **AI Crew** — named specialist roles, capabilities, instructions, handoffs, run plans, human checkpoints, and run history.
 - **Studio Memory** — canon, audience guidance, style rules, lessons, decisions, reusable patterns, and retrieval tags.
+- **Studio DNA** — the studio's durable creative identity: mission, audience promise, storytelling principles, visual language, voice, and non-negotiable safety rules.
 
 The initial implementation proves the shared operating model through one complete vertical slice rather than deeply implementing all six systems.
 
@@ -37,13 +38,14 @@ The initial implementation proves the shared operating model through one complet
 The first release includes:
 
 - A **Creative HQ** dashboard centered on an action queue, active projects, recent creative outputs, crew activity, and reusable discoveries.
-- A **New Project** flow that captures a spark, audience age band, format, creative goal, and optional Studio Memory context.
+- A guided **Launchpad** that turns a spark into a structured production plan in one session by capturing intent, audience, format, tone, Studio DNA, selected memory, crew recommendations, and milestones.
 - A project **Workbench** with an episode brief, connected assets, experiments, crew plan, production trail, decisions, and next actions.
 - A lightweight **Asset Library** with searchable seeded assets, type and project filters, detail metadata, provenance, and attach-to-project behavior.
 - A **Prompt Lab** with reusable seeded templates, variable editing, version metadata, and “send to experiment” behavior.
 - An **Experiment Bench** that creates a simulated run from a prompt instance, records model/settings metadata, produces local sample output, accepts a rating and notes, and can promote the result to a project asset.
 - An **AI Crew** roster and run-plan preview. A simulated “Story Spark” crew run produces an auditable sequence of specialist steps and pauses at a human approval checkpoint.
 - A **Studio Memory** browser with searchable canon, audience, style, safety, and lesson entries that can be attached as context.
+- A **Studio DNA** profile with editable-feeling, seeded identity cards that show which principles automatically shape new work.
 - Browser persistence through a typed local repository.
 
 The release does not include authentication, multi-user synchronization, uploads, billing, a durable server database, vector search, or real model calls. Those integrations have explicit architectural seams but no false implementation.
@@ -70,12 +72,14 @@ The product should feel like an editorial animation studio crossed with a direct
 The primary navigation contains:
 
 1. **Creative HQ** — action queue and studio activity.
-2. **Projects** — ideas, episodes, workbenches, and production.
-3. **Assets** — searchable creative library and provenance.
-4. **Prompt Lab** — templates, variables, and versions.
-5. **Experiments** — run comparisons and promoted discoveries.
-6. **AI Crew** — specialist roster, run plans, and checkpoints.
-7. **Studio Memory** — reusable canon, rules, decisions, and lessons.
+2. **Launchpad** — uninterrupted spark-to-production-plan flow.
+3. **Projects** — ideas, episodes, workbenches, and production.
+4. **AI Crew** — specialist roster, run plans, and checkpoints.
+5. **Prompt Lab** — templates, variables, and versions.
+6. **Assets** — searchable creative library and provenance.
+7. **Experiments** — run comparisons and promoted discoveries.
+8. **Studio Memory** — reusable canon, rules, decisions, and lessons.
+9. **Studio DNA** — durable studio identity and creative guardrails.
 
 Navigation destinations included in the foundation must have purposeful working screens. Unimplemented future capabilities are labeled “coming later” and do not present dead controls.
 
@@ -119,6 +123,11 @@ Navigation destinations included in the foundation must have purposeful working 
 - `id`, `title`, `category`, `content`, `tags`, `source`, `updatedAt`, and related project IDs.
 - Categories: `canon`, `audience`, `style`, `safety`, `decision`, and `lesson`.
 
+### Studio DNA
+
+- `mission`, `audiencePromise`, `storyPrinciples`, `visualLanguage`, `voicePrinciples`, and `safetyRules`.
+- DNA is global studio context. Launchpad shows the applied principles, and crew runs snapshot their labels alongside selected project memory.
+
 ### Production task and decision
 
 - Task: `id`, `title`, `stage`, `assignee`, `dueDate`, `completed`.
@@ -139,13 +148,14 @@ Navigation destinations included in the foundation must have purposeful working 
 
 ## Primary vertical flow: spark to concept package
 
-1. A producer creates a project from a rough idea and selects audience and format.
-2. The workbench suggests a “Story Spark” crew plan with Story Editor, Child Development Advisor, and Art Director steps.
-3. The producer attaches relevant Studio Memory entries and optionally an asset reference.
-4. Starting the simulated crew run records its plan and generates local draft outputs for completed steps.
-5. The run pauses at the concept approval checkpoint.
-6. The producer approves the direction, records a decision, and promotes the winning output into a concept asset.
-7. The project advances from `spark` to `development`; the Creative HQ action queue and activity feed update.
+1. A creator enters Launchpad with a rough idea and selects audience, format, tone, and creative goal.
+2. Launchpad applies visible Studio DNA principles and lets the creator attach relevant Studio Memory.
+3. The creator reviews the suggested “Story Spark” crew and a generated local production plan containing concept, development, and delivery milestones.
+4. Confirming the plan creates a project and opens its workbench without breaking the session.
+5. Starting the simulated crew run records its plan and generates local draft outputs for completed steps.
+6. The run pauses at the concept approval checkpoint.
+7. The creator approves the direction, records a decision, and promotes the winning output into a concept asset.
+8. The project advances from `spark` to `development`; Creative HQ and connected workspaces update.
 
 This flow demonstrates orchestration, context, provenance, human approval, assets, memory, and production continuity without a real model integration.
 
@@ -153,12 +163,14 @@ This flow demonstrates orchestration, context, provenance, human approval, asset
 
 - `app`: routing, shell, providers, top-level error boundary, and command palette.
 - `features/hq`: aggregated action queue, project momentum, crew activity, discoveries, and recent outputs.
+- `features/launchpad`: guided spark capture, context selection, crew recommendation, plan preview, and project creation.
 - `features/projects`: project creation, workbench, production trail, tasks, decisions, and related-object panels.
 - `features/assets`: library, filters, metadata, provenance, and project attachment.
 - `features/prompts`: template library, variable resolver, versions, and experiment handoff.
 - `features/experiments`: experiment creation, simulated execution, rating, notes, comparison, and promotion.
 - `features/crew`: roster, run-plan builder, simulated step runner, checkpoint approval, and run history.
 - `features/memory`: entry browser, filters, detail, and context attachment.
+- `features/dna`: studio identity profile and applied-principle presentation.
 - `domain`: types, validation, stage rules, provenance rules, prompt resolution, crew transitions, and dashboard aggregation without React dependencies.
 - `data`: repository contract, seed data, local-storage adapter, and migration version.
 - `components`: reusable visual primitives containing no studio business rules.
@@ -259,6 +271,6 @@ aurora-studioos/
 
 ## Acceptance criteria
 
-The foundation is complete when a producer can create a project from a spark, understand its creative and production context, attach Studio Memory, inspect the proposed crew plan, run the clearly simulated Story Spark workflow, approve its human checkpoint, promote the result into a provenance-linked asset, advance the project to development, and see the updated state reflected across Creative HQ, Projects, Assets, Experiments, AI Crew, and Studio Memory after reload.
+The foundation is complete when a creator can enter Launchpad with a spark, see the Studio DNA shaping it, attach Studio Memory, review a suggested crew and structured production plan, create the project without leaving the flow, run the clearly simulated Story Spark workflow, approve its human checkpoint, promote the result into a provenance-linked asset, advance the project to development, and see the updated state reflected across Creative HQ and all connected workspaces after reload.
 
-All seven primary workspaces must be coherent at common mobile and desktop widths. The application must pass automated tests and a production build, preserve lineage across promoted outputs, prevent checkpoint bypass, and never imply that a simulated AI action contacted a real model.
+All nine primary workspaces must be coherent at common mobile and desktop widths. The application must pass automated tests and a production build, preserve lineage across promoted outputs, prevent checkpoint bypass, and never imply that a simulated AI action contacted a real model.
