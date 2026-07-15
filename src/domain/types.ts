@@ -78,6 +78,7 @@ export interface Asset {
   createdBy: string
   accent: string
   provenance: string
+  provenanceRunId?: string
 }
 
 export interface PromptTemplate {
@@ -111,13 +112,35 @@ export interface MemoryEntry {
   source: string
 }
 
+export interface CrewStep {
+  crewId: string
+  title: string
+  status: 'complete' | 'active' | 'waiting'
+  checkpoint?: boolean
+  outputPreview?: string
+}
+
+export interface Decision {
+  id: string
+  question: string
+  outcome: 'approved' | 'revision-requested'
+  rationale: string
+  actor: string
+  createdAt: string
+  relatedObjectIds: string[]
+}
+
 export interface CrewRun {
   id: string
   projectId: string
   title: string
-  status: 'queued' | 'running' | 'checkpoint' | 'complete'
+  status: 'queued' | 'running' | 'checkpoint' | 'approved' | 'complete'
   currentStep: number
-  steps: { crewId: string; title: string; status: 'complete' | 'active' | 'waiting'; checkpoint?: boolean }[]
+  steps: CrewStep[]
+  decisionId?: string
+  promotedAssetId?: string
+  revisionCount?: number
+  createdAt?: string
 }
 
 export interface StudioSnapshot {
@@ -129,5 +152,6 @@ export interface StudioSnapshot {
   experiments: Experiment[]
   memory: MemoryEntry[]
   crewRuns: CrewRun[]
+  decisions: Decision[]
   dna: StudioDNA
 }

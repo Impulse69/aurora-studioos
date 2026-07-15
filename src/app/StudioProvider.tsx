@@ -1,11 +1,16 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
-import { createProjectFromPlan } from '../domain/studio'
+import { approveCrewRun, createProjectFromPlan, progressCrewRun, promoteApprovedConcept, requestCrewRunRevision, startStorySparkRun } from '../domain/studio'
 import type { ProductionPlan, StudioSnapshot } from '../domain/types'
 import { createLocalStudioRepository, type StudioRepository } from '../data/repository'
 
 interface StudioContextValue {
   studio: StudioSnapshot
   createProject(plan: ProductionPlan): string
+  startRun(projectId: string): string
+  progressRun(runId: string): void
+  approveRun(runId: string, rationale: string): void
+  requestRevision(runId: string, rationale: string): void
+  promoteRun(runId: string): string
   error: string | null
 }
 
@@ -29,7 +34,31 @@ export function StudioProvider({ children, repository = createLocalStudioReposit
     }
   }, [repository, studio])
 
-  const value = useMemo(() => ({ studio, createProject, error }), [studio, createProject, error])
+  const persist = useCallback((next: StudioSnapshot) => {
+    try {
+      repository.save(next)
+      setStudio(next)
+      setError(null)
+      return true
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Aurora could not save your latest changes')
+      return false
+    }
+  }, [repository])
+
+  const startRun = useCallback((projectId: string) => {
+    const id = `run-${Date.now().toString(36)}`
+    return persist(startStorySparkRun(studio, projectId, id)) ? id : ''
+  }, [persist, studio])
+  const progressRun = useCallback((runId: string) => { persist(progressCrewRun(studio, runId)) }, [persist, studio])
+  const approveRun = useCallback((runId: string, rationale: string) => { persist(approveCrewRun(studio, runId, rationale)) }, [persist, studio])
+  const requestRevision = useCallback((runId: string, rationale: string) => { persist(requestCrewRunRevision(studio, runId, rationale)) }, [persist, studio])
+  const promoteRun = useCallback((runId: string) => {
+    const id = `asset-concept-${Date.now().toString(36)}`
+    return persist(promoteApprovedConcept(studio, runId, id)) ? id : ''
+  }, [persist, studio])
+
+  const value = useMemo(() => ({ studio, createProject, startRun, progressRun, approveRun, requestRevision, promoteRun, error }), [studio, createProject, startRun, progressRun, approveRun, requestRevision, promoteRun, error])
   return <StudioContext.Provider value={value}>{children}</StudioContext.Provider>
 }
 

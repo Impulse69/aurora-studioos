@@ -56,4 +56,5 @@ export const seedStudio: StudioSnapshot = {
       { crewId: 'crew-art', title: 'Approve the visual motif', status: 'active', checkpoint: true },
     ] },
   ],
+  decisions: [],
 }
