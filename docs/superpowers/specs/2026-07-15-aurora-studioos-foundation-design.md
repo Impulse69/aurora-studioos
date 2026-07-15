@@ -1,136 +1,231 @@
 # Aurora StudioOS Foundation Design
 
 **Date:** 2026-07-15
-**Status:** Approved for planning
+**Status:** Revised for review
 
 ## Product intent
 
-Aurora StudioOS is the production desk for a children's animation studio. The first release gives producers one calm, trustworthy place to understand the slate, spot blocked work, open an episode, and move it through a clearly defined production pipeline. It establishes the interaction and data boundaries needed for future AI-assisted writing, storyboarding, voice, animation, and review workflows without pretending those integrations already exist.
+Aurora StudioOS is an AI-native creative operating system for a children's animation studio. It is the headquarters where a rough spark becomes a finished episode: ideas are developed, references and generated assets stay connected, prompts improve through experimentation, specialist AI crew members collaborate under human direction, production moves forward, and every useful decision becomes reusable studio knowledge.
 
-## First-release scope
+Production management remains the backbone, but tracking is not the product's center of gravity. The center is the **creative workbench**: a living project space that combines intent, context, assets, experiments, AI work, decisions, and delivery state.
 
-The foundation includes:
+## Product principles
 
-- An overview dashboard with slate health, active production counts, schedule pressure, recent activity, and the next work requiring attention.
-- An episode workspace with search, filters, sorting, stage and risk indicators, owners, due dates, progress, and a create-episode flow.
-- An episode detail view with synopsis, metadata, production-stage progress, tasks, activity, and a clearly labeled AI-assist control surface.
-- Safe, reversible local interactions: create an episode, update its production stage, toggle tasks, filter the slate, and persist changes in the browser.
-- Responsive layouts and accessible keyboard, focus, color-contrast, and reduced-motion behavior.
+1. **Creation before administration.** The home screen leads with what can be made or unblocked, not reporting widgets.
+2. **Human direction is explicit.** AI crew members propose and produce drafts; people approve decisions and control progression.
+3. **Everything has provenance.** Outputs retain their source prompt, model, inputs, creator, project, and version lineage.
+4. **Experiments are durable knowledge.** Failed and successful generations both become searchable evidence instead of disappearing into chat history.
+5. **Context is assembled, not copied.** Projects, assets, prompt templates, and Studio Memory can be intentionally attached to a crew run.
+6. **Children's content safety is structural.** Age band, learning intent, character rules, tone, and safety constraints travel with every creative brief.
+7. **Orchestration stays honest.** The foundation simulates AI work locally and never represents a preview as a real model run.
 
-The release does not include authentication, multi-user synchronization, uploads, billing, real model calls, or a durable server database. AI actions are represented as disabled or simulated workflow affordances with honest status copy.
+## Scope decomposition
 
-## Recommended approach
+Aurora contains several substantial systems. They share one shell and domain language, but each has a separate responsibility and can evolve independently:
 
-Build a Vite-powered React and TypeScript single-page application. Use feature-oriented modules, a typed repository interface, seeded demo data, and a local-storage implementation. UI code consumes the repository and domain services rather than reading storage directly. This keeps the first release fast and demonstrable while preserving a clean seam for a later API and orchestration service.
+- **Projects & Production** — ideas, episode briefs, production stages, owners, tasks, approvals, and delivery.
+- **Asset Library** — characters, locations, references, scripts, boards, audio, generated outputs, metadata, versions, and usage links.
+- **Prompt Lab** — reusable prompt templates, variables, context slots, versions, quality notes, and project-specific prompt instances.
+- **Experiments** — comparable generation runs, inputs, outputs, ratings, observations, and promoted winners.
+- **AI Crew** — named specialist roles, capabilities, instructions, handoffs, run plans, human checkpoints, and run history.
+- **Studio Memory** — canon, audience guidance, style rules, lessons, decisions, reusable patterns, and retrieval tags.
 
-Two alternatives were considered:
+The initial implementation proves the shared operating model through one complete vertical slice rather than deeply implementing all six systems.
 
-1. A full backend-first application with authentication and database persistence. This is premature before the episode workflow is validated and would spend effort on infrastructure rather than studio operations.
-2. A static dashboard prototype. This is visually quick but cannot validate episode creation, filtering, stage transitions, tasks, or persistence.
+## Foundation release
+
+The first release includes:
+
+- A **Creative HQ** dashboard centered on an action queue, active projects, recent creative outputs, crew activity, and reusable discoveries.
+- A **New Project** flow that captures a spark, audience age band, format, creative goal, and optional Studio Memory context.
+- A project **Workbench** with an episode brief, connected assets, experiments, crew plan, production trail, decisions, and next actions.
+- A lightweight **Asset Library** with searchable seeded assets, type and project filters, detail metadata, provenance, and attach-to-project behavior.
+- A **Prompt Lab** with reusable seeded templates, variable editing, version metadata, and “send to experiment” behavior.
+- An **Experiment Bench** that creates a simulated run from a prompt instance, records model/settings metadata, produces local sample output, accepts a rating and notes, and can promote the result to a project asset.
+- An **AI Crew** roster and run-plan preview. A simulated “Story Spark” crew run produces an auditable sequence of specialist steps and pauses at a human approval checkpoint.
+- A **Studio Memory** browser with searchable canon, audience, style, safety, and lesson entries that can be attached as context.
+- Browser persistence through a typed local repository.
+
+The release does not include authentication, multi-user synchronization, uploads, billing, a durable server database, vector search, or real model calls. Those integrations have explicit architectural seams but no false implementation.
+
+## Recommended technical approach
+
+Build a Vite-powered React and TypeScript single-page application. Use feature-oriented modules, typed domain services, a repository contract, seeded studio data, and a local-storage adapter. Feature code consumes domain and repository interfaces rather than storage directly.
+
+The main alternative—a backend and orchestration service first—would make provenance and real runs more realistic, but it would delay validation of the creative workflow. A static concept prototype would communicate the vision quickly but could not prove context attachment, experiment promotion, crew checkpoints, or cross-workspace continuity.
 
 ## Experience direction
 
-The interface should feel like a sunlit animation production desk: precise enough for operational work, warm enough for a children's storytelling studio, and distinctly editorial rather than SaaS-generic.
+The product should feel like an editorial animation studio crossed with a director's control room: tactile, imaginative, and operationally calm. It must avoid both generic enterprise dashboards and neon “AI command center” clichés.
 
-- **Palette:** warm parchment and ink as the main field, with saturated coral, marigold, pool blue, and leaf green reserved for stage and priority signals.
-- **Typography:** a characterful display face for page titles and episode names paired with a highly readable humanist sans for operational content. Fonts must include resilient fallbacks and must not block rendering.
-- **Composition:** a stable left navigation rail, a generous main canvas, an asymmetric command header, and layered paper-like cards. Small illustrated geometric marks provide identity without becoming decoration-heavy.
-- **Motion:** a restrained staged entrance, responsive hover/focus feedback, and short progress transitions. Reduced-motion preferences disable nonessential animation.
-- **Memorable device:** every episode receives a bold story-color tab and production “trail” that makes its current stage legible at a glance.
+- **Palette:** warm paper and deep ink form the workspace; story coral, marigold, pool blue, leaf green, and plum identify creative disciplines and content types.
+- **Typography:** an expressive editorial display face for project titles paired with a readable humanist sans for operational detail. Resilient fallbacks prevent blocked rendering.
+- **Composition:** a slim studio rail, a persistent contextual command bar, and a spacious canvas made of layered work surfaces rather than uniform metric cards.
+- **Creative object language:** assets appear as pinned specimens, prompts as recipe cards, crew members as annotated role stamps, and production stages as a continuous story trail.
+- **Motion:** a restrained staged entrance, tactile selection states, and visible handoff transitions. Reduced-motion preferences disable nonessential animation.
+- **Memorable device:** the **Aurora Thread**—a colored line that visually connects a project's source idea to prompts, experiments, assets, approvals, and its current production stage.
 
 ## Information architecture
 
-The application has two primary destinations in this release:
+The primary navigation contains:
 
-1. **Overview** — studio-wide status and priority queue.
-2. **Episodes** — searchable slate and episode detail.
+1. **Creative HQ** — action queue and studio activity.
+2. **Projects** — ideas, episodes, workbenches, and production.
+3. **Assets** — searchable creative library and provenance.
+4. **Prompt Lab** — templates, variables, and versions.
+5. **Experiments** — run comparisons and promoted discoveries.
+6. **AI Crew** — specialist roster, run plans, and checkpoints.
+7. **Studio Memory** — reusable canon, rules, decisions, and lessons.
 
-Future navigation labels such as Assets, Calendar, Team, and Automations may appear as clearly marked unavailable destinations only if they help communicate product direction. They must not imply working features.
+Navigation destinations included in the foundation must have purposeful working screens. Unimplemented future capabilities are labeled “coming later” and do not present dead controls.
 
 ## Core domain model
 
-### Episode
+### Creative project
 
-- `id`: stable string identifier
-- `number`: season-relative episode number
-- `title`: required display title
-- `synopsis`: short editorial description
-- `season`: positive integer
-- `stage`: one of `concept`, `script`, `storyboard`, `voice`, `animation`, `review`, `complete`
-- `status`: one of `on-track`, `at-risk`, `blocked`
-- `progress`: integer from 0 to 100 derived from completed tasks and stage position
-- `owner`: responsible team member
-- `dueDate`: ISO date
-- `accent`: approved story-color token
-- `updatedAt`: ISO timestamp
-- `tasks`: ordered production tasks
-- `activity`: reverse-chronological activity records
+- `id`, `title`, `logline`, `creativeGoal`
+- `kind`: `idea`, `short`, `episode`, or `special`
+- `ageBand`, `format`, `season`, `episodeNumber`
+- `stage`: `spark`, `development`, `script`, `storyboard`, `voice`, `animation`, `review`, or `delivered`
+- `health`: `on-track`, `at-risk`, or `blocked`
+- `owner`, `dueDate`, `accent`, `updatedAt`
+- ordered references to tasks, assets, experiments, memory, decisions, and crew runs
 
-### Production task
+### Asset
 
-- `id`, `title`, `stage`, `assignee`, `dueDate`, `completed`
+- `id`, `title`, `type`, `status`, `projectIds`, `tags`
+- `thumbnail`, `version`, `createdAt`, `createdBy`
+- `provenance`: source type, source prompt/run when applicable, model label, input asset IDs, and parent version ID
 
-### Activity record
+### Prompt template
 
-- `id`, `type`, `message`, `actor`, `createdAt`
+- `id`, `name`, `purpose`, `discipline`, `body`, `variables`, `contextSlots`
+- `version`, `tags`, `updatedAt`, `performanceNote`
 
-## Production rules
+### Experiment
 
-- Episodes begin in `concept` unless another initial stage is deliberately selected during creation.
-- Stage movement is one step forward or backward at a time. Moving backward is allowed because review commonly returns work to an earlier discipline.
-- Completing a task recalculates progress and records activity.
-- Stage changes record activity and update the episode timestamp.
-- A blocked episode remains blocked until explicitly changed; completing a task must not silently clear risk state.
-- Invalid or incomplete episode creation shows inline validation and does not write partial data.
-- Storage failures retain the current screen state where possible and show a non-destructive error message.
+- `id`, `projectId`, `promptTemplateId`, resolved prompt, context references
+- model label, settings, output, rating, notes, status, createdAt
+- optional promoted asset ID
+
+### Crew member and crew run
+
+- Crew member: `id`, `name`, `role`, `discipline`, `instructions`, capabilities, and avatar token.
+- Crew run: `id`, `projectId`, goal, ordered steps, attached context, status, current step, createdAt, and output references.
+- Crew step: assigned crew member, instruction, status, output summary, and optional human checkpoint.
+
+### Memory entry
+
+- `id`, `title`, `category`, `content`, `tags`, `source`, `updatedAt`, and related project IDs.
+- Categories: `canon`, `audience`, `style`, `safety`, `decision`, and `lesson`.
+
+### Production task and decision
+
+- Task: `id`, `title`, `stage`, `assignee`, `dueDate`, `completed`.
+- Decision: `id`, `question`, `outcome`, `rationale`, `actor`, `createdAt`, and related object IDs.
+
+## Cross-system rules
+
+- A new project begins at `spark` and receives a stable ID before related objects can be attached.
+- Every AI-originated asset or experiment retains provenance. Promotion copies the result into an asset but preserves the experiment link.
+- Prompt template edits create a new version rather than silently rewriting prior experiment history.
+- Context attached to a crew run is snapshotted as references and labels so the run remains auditable after source objects change.
+- Crew runs advance step by step. A human checkpoint cannot be bypassed by a simulated or future automated continuation.
+- Production stages move one step forward or backward at a time. Moving backward is allowed after review.
+- Blocked health remains blocked until explicitly changed; unrelated task completion does not clear it.
+- Deleting a referenced object is outside the foundation release. This avoids broken lineage while deletion policies are not yet designed.
+- Invalid forms show inline errors and never persist partial objects.
+- Storage failures retain current screen state where possible and show a non-destructive error message.
+
+## Primary vertical flow: spark to concept package
+
+1. A producer creates a project from a rough idea and selects audience and format.
+2. The workbench suggests a “Story Spark” crew plan with Story Editor, Child Development Advisor, and Art Director steps.
+3. The producer attaches relevant Studio Memory entries and optionally an asset reference.
+4. Starting the simulated crew run records its plan and generates local draft outputs for completed steps.
+5. The run pauses at the concept approval checkpoint.
+6. The producer approves the direction, records a decision, and promotes the winning output into a concept asset.
+7. The project advances from `spark` to `development`; the Creative HQ action queue and activity feed update.
+
+This flow demonstrates orchestration, context, provenance, human approval, assets, memory, and production continuity without a real model integration.
 
 ## Component and module boundaries
 
-- `app`: routing, shell, providers, and global error boundary.
-- `features/dashboard`: aggregate presentation and priority queue derived from episode data.
-- `features/episodes`: slate, filters, episode creation, detail, stages, tasks, and activity.
-- `domain`: types, stage definitions, validation, progress calculation, and transition rules without React dependencies.
-- `data`: repository contract, seed data, and local-storage adapter.
-- `components`: reusable visual primitives that contain no episode business rules.
-- `styles`: design tokens, typography, global layout, and motion/accessibility rules.
+- `app`: routing, shell, providers, top-level error boundary, and command palette.
+- `features/hq`: aggregated action queue, project momentum, crew activity, discoveries, and recent outputs.
+- `features/projects`: project creation, workbench, production trail, tasks, decisions, and related-object panels.
+- `features/assets`: library, filters, metadata, provenance, and project attachment.
+- `features/prompts`: template library, variable resolver, versions, and experiment handoff.
+- `features/experiments`: experiment creation, simulated execution, rating, notes, comparison, and promotion.
+- `features/crew`: roster, run-plan builder, simulated step runner, checkpoint approval, and run history.
+- `features/memory`: entry browser, filters, detail, and context attachment.
+- `domain`: types, validation, stage rules, provenance rules, prompt resolution, crew transitions, and dashboard aggregation without React dependencies.
+- `data`: repository contract, seed data, local-storage adapter, and migration version.
+- `components`: reusable visual primitives containing no studio business rules.
+- `styles`: tokens, typography, layout, motion, responsive rules, and accessibility states.
 
-Each feature owns its UI and orchestration. Domain functions remain deterministic and unit-testable. The storage adapter is replaceable without changing feature components.
+Each feature owns its interface and orchestration. Domain functions remain deterministic and unit-testable. Cross-feature actions use typed application commands rather than importing another feature's internal components.
 
 ## Data flow
 
-At startup, the episode provider loads the local repository. If no saved slate exists, it installs seeded studio data. Screens select derived metrics and filtered episode views from provider state. Mutations pass through typed actions, apply domain validation, persist through the repository, and then update the UI. Failed persistence surfaces an error and avoids reporting a false success.
+At startup, the studio provider loads one versioned repository snapshot. If none exists, it installs seeded data spanning all workspaces. Screens derive their views through selectors. Mutations pass through typed commands, apply domain validation, persist the complete next snapshot, and then update interface state. Failed persistence reports an error and avoids presenting false success.
 
-## Dashboard behavior
+A future server repository can replace local storage without changing domain functions or feature screens. A future model gateway can replace the simulator behind a `GenerationGateway` contract. The gateway accepts a resolved prompt, explicit context references, and run metadata, then returns an auditable result; it does not own business state.
 
-The overview answers three questions in order:
+## Creative HQ behavior
 
-1. What needs attention today?
-2. Is the season on schedule?
-3. Where is production work accumulating?
+The home screen answers four questions in order:
 
-It includes a greeting and date context, a priority queue, three or four compact health metrics, a production-stage distribution, active episode cards, and recent activity. Dashboard cards link into the relevant episode detail.
+1. What can I create or unblock now?
+2. Which project has momentum or risk?
+3. What has the AI crew produced and where is human approval needed?
+4. What useful asset, prompt, or lesson should the studio reuse?
 
-## Episode management behavior
+It includes a contextual greeting, a primary “Start from a spark” action, a human approval queue, active project threads, recent outputs, crew pulse, and a small discovery shelf. Operational metrics support these objects but do not dominate the page.
 
-The episode slate supports text search and filters for production stage and health status. Empty results explain why nothing matches and offer a reset. The create flow requires title, episode number, season, owner, due date, and synopsis, with sensible defaults for stage and status. Selecting a row or card opens a dedicated episode view.
+## Workspace behavior
 
-The detail view leads with the episode's current production position, owner, due date, and risk. It then exposes tasks and activity. Stage controls explain the resulting move before committing it. The AI-assist area offers examples such as “develop story beats” or “prepare storyboard brief,” but the first release labels them as preview actions and produces only local simulated activity.
+### Projects
 
-## Error and empty states
+Search and filters cover stage, health, kind, and owner. The workbench makes the Aurora Thread visible and offers contextual next actions. Unknown project URLs return a clear not-found state.
+
+### Assets
+
+The library supports search plus type and project filters. Asset detail exposes version and provenance. The foundation uses local visual placeholders and text outputs; upload controls are clearly unavailable.
+
+### Prompt Lab
+
+Templates expose purpose, variables, context slots, version, and performance note. Resolving a template validates required variables before creating an experiment draft.
+
+### Experiments
+
+The bench displays prompt, context, settings, output, rating, notes, and promotion state. Simulated outputs are visibly labeled. Promotion is idempotent and cannot create duplicate assets.
+
+### AI Crew
+
+The roster explains each specialist's role and boundaries. Run plans show every step before start. Checkpoints require an explicit human approval action and create a decision record.
+
+### Studio Memory
+
+Entries are searchable by text, category, and tag. Attaching memory adds a reference to a project or pending crew run; it does not duplicate or edit the entry.
+
+## Error, empty, and safety states
 
 - A top-level error boundary provides a retry action for unexpected rendering failures.
-- Repository errors appear in-context without clearing loaded data.
-- Validation errors are associated with their fields and summarized for screen readers.
-- Empty slate, empty filtered results, and empty activity each receive purposeful copy and one next action.
-- Unknown episode URLs return to the slate with a clear not-found state.
+- Repository errors appear in context without clearing loaded data.
+- Validation errors are associated with fields and summarized for screen readers.
+- Each empty workspace explains its purpose and offers one valid next action.
+- Simulated outputs carry a persistent “Preview · no model called” label.
+- Crew checkpoints distinguish pending, approved, and revision-requested states using text and icons as well as color.
+- Audience and safety memory attached to a run remains visible beside its generated output.
 
 ## Testing strategy
 
-- **Unit tests:** domain validation, progress calculation, stage transition rules, dashboard aggregation, and repository serialization.
-- **Component tests:** filter behavior, creation validation, task completion, stage movement, empty states, and persistence error feedback.
-- **Integration tests:** create an episode, find it in the slate, open it, advance its stage, complete a task, reload state, and confirm persistence.
-- **Build verification:** type checking, linting, production build, and a browser smoke test at desktop and mobile widths.
-- **Accessibility checks:** keyboard navigation, visible focus, semantic labels, dialog focus handling, color contrast, and reduced motion.
+- **Unit tests:** project validation, stage transitions, prompt resolution, provenance preservation, crew step transitions, checkpoint rules, promotion idempotency, selectors, and repository serialization/migration.
+- **Component tests:** project creation, cross-workspace search and filters, required prompt variables, experiment notes/rating, memory attachment, crew checkpoint approval, empty states, and persistence error feedback.
+- **Integration test:** create a spark, attach memory, start the simulated Story Spark run, reach and approve the checkpoint, promote its output to an asset, advance the project, reload, and confirm all references and provenance persist.
+- **Build verification:** type checking, linting, production build, and browser smoke tests at desktop and mobile widths.
+- **Accessibility checks:** keyboard navigation, visible focus, semantic labeling, dialog focus management, color contrast, and reduced motion.
 
 ## Project structure
 
@@ -146,8 +241,13 @@ aurora-studioos/
 │   ├── data/
 │   ├── domain/
 │   ├── features/
-│   │   ├── dashboard/
-│   │   └── episodes/
+│   │   ├── hq/
+│   │   ├── projects/
+│   │   ├── assets/
+│   │   ├── prompts/
+│   │   ├── experiments/
+│   │   ├── crew/
+│   │   └── memory/
 │   ├── styles/
 │   ├── test/
 │   └── main.tsx
@@ -159,4 +259,6 @@ aurora-studioos/
 
 ## Acceptance criteria
 
-The foundation is complete when a producer can open the application, understand studio health, browse and filter episodes, create a valid episode, inspect its production history, move it one stage, complete a task, and see those changes survive a reload. The experience must remain coherent at common mobile and desktop widths, pass the automated test suite and production build, and never represent a simulated AI action as a real external job.
+The foundation is complete when a producer can create a project from a spark, understand its creative and production context, attach Studio Memory, inspect the proposed crew plan, run the clearly simulated Story Spark workflow, approve its human checkpoint, promote the result into a provenance-linked asset, advance the project to development, and see the updated state reflected across Creative HQ, Projects, Assets, Experiments, AI Crew, and Studio Memory after reload.
+
+All seven primary workspaces must be coherent at common mobile and desktop widths. The application must pass automated tests and a production build, preserve lineage across promoted outputs, prevent checkpoint bypass, and never imply that a simulated AI action contacted a real model.
