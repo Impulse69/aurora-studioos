@@ -1,0 +1,10 @@
+import { ArrowRight, Braces, Copy, FlaskConical } from 'lucide-react'
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { useStudio } from '../../app/StudioProvider'
+import { PageHeader } from '../../components/UI'
+
+export function PromptLabPage() {
+  const { studio } = useStudio(); const [selected, setSelected] = useState(studio.prompts[0].id); const prompt = studio.prompts.find((item) => item.id === selected)!
+  return <main className="page page-enter"><PageHeader eyebrow="Prompt Lab" title="Creative recipes, not magic words." description="Versioned prompt patterns with visible variables, context slots, and the lessons that made them better." action={<Link to="/experiments" className="button button--primary"><FlaskConical /> View experiments</Link>} /><div className="prompt-layout"><aside className="prompt-list">{studio.prompts.map((item) => <button className={item.id === selected ? 'is-selected' : ''} onClick={() => setSelected(item.id)} key={item.id}><span>{item.discipline}</span><strong>{item.name}</strong><small>v{item.version} · {item.variables.length} variables</small></button>)}</aside><section className="recipe-card"><header><span className="recipe-icon"><Braces /></span><div><p className="eyebrow">{prompt.discipline} recipe · v{prompt.version}</p><h2>{prompt.name}</h2><p>{prompt.purpose}</p></div><button className="icon-button" aria-label="Copy prompt" disabled title="Prompt editing arrives in a later release"><Copy /></button></header><div className="prompt-body">{prompt.body.split(/(\{[^}]+\})/).map((part, index) => part.startsWith('{') ? <mark key={index}>{part}</mark> : part)}</div><div className="variable-row">{prompt.variables.map((variable) => <span key={variable}>{variable}</span>)}</div><aside className="performance-note"><strong>What the studio learned</strong><p>{prompt.performanceNote}</p></aside><Link to="/experiments" className="button button--dark">Open in Experiment Bench <ArrowRight /></Link></section></div></main>
+}
